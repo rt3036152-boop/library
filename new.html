@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Real Online Library</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:#f5f5f5;
+    }
+
+    header{
+      background:#111827;
+      color:white;
+      text-align:center;
+      padding:20px;
+    }
+
+    header h1{
+      margin-bottom:10px;
+    }
+
+    .search-box{
+      width:90%;
+      margin:25px auto;
+      display:flex;
+      justify-content:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .search-box input{
+      width:60%;
+      padding:14px;
+      border:2px solid #2563eb;
+      border-radius:6px;
+      font-size:16px;
+    }
+
+    .search-box button{
+      padding:14px 20px;
+      background:#2563eb;
+      color:white;
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+      font-size:16px;
+    }
+
+    .search-box button:hover{
+      background:#1d4ed8;
+    }
+
+    .category-buttons{
+      width:90%;
+      margin:auto;
+      text-align:center;
+      margin-bottom:20px;
+    }
+
+    .category-buttons button{
+      margin:5px;
+      padding:10px 15px;
+      border:none;
+      background:#374151;
+      color:white;
+      border-radius:5px;
+      cursor:pointer;
+    }
+
+    .category-buttons button:hover{
+      background:#111827;
+    }
+
+    .books-container{
+      width:90%;
+      margin:auto;
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+      gap:20px;
+      padding-bottom:40px;
+    }
+
+    .book-card{
+      background:white;
+      padding:20px;
+      border-radius:10px;
+      text-align:center;
+      box-shadow:0 0 10px rgba(0,0,0,0.1);
+      transition:0.3s;
+    }
+
+    .book-card:hover{
+      transform:scale(1.03);
+    }
+
+    .book-card img{
+      width:150px;
+      height:220px;
+      object-fit:cover;
+      margin-bottom:15px;
+    }
+
+    .book-card h3{
+      color:#2563eb;
+      margin-bottom:10px;
+      font-size:20px;
+    }
+
+    .book-card p{
+      margin-bottom:8px;
+      color:#444;
+    }
+
+    .btn{
+      display:inline-block;
+      margin-top:10px;
+      padding:10px 14px;
+      color:white;
+      text-decoration:none;
+      border-radius:5px;
+      margin-right:5px;
+    }
+
+    .read-btn{
+      background:#16a34a;
+    }
+
+    .download-btn{
+      background:#ea580c;
+    }
+
+    .read-btn:hover{
+      background:#15803d;
+    }
+
+    .download-btn:hover{
+      background:#c2410c;
+    }
+
+    #loading{
+      text-align:center;
+      font-size:22px;
+      margin-top:20px;
+      display:none;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <header>
+
+    <h1>📚 Real Online Library</h1>
+
+    <p>
+      Search Hindi, Maths, Science, Story, Coding and All Real Books
+    </p>
+
+  </header>
+
+  <div class="search-box">
+
+    <input 
+      type="text"
+      id="searchInput"
+      placeholder="Search any real book..."
+    >
+
+    <button onclick="searchBooks()">
+      Search
+    </button>
+
+  </div>
+
+  <div class="category-buttons">
+
+    <button onclick="quickSearch('Hindi books')">
+      Hindi Books
+    </button>
+
+    <button onclick="quickSearch('Maths books')">
+      Maths Books
+    </button>
+
+    <button onclick="quickSearch('Science books')">
+      Science Books
+    </button>
+
+    <button onclick="quickSearch('Story books')">
+      Story Books
+    </button>
+
+    <button onclick="quickSearch('Programming books')">
+      Coding Books
+    </button>
+
+    <button onclick="quickSearch('History books')">
+      History Books
+    </button>
+
+  </div>
+
+  <div id="loading">
+    Loading Real Books...
+  </div>
+
+  <div class="books-container" id="booksContainer"></div>
+
+  <script>
+
+    async function fetchBooks(query){
+
+      document.getElementById("loading").style.display = "block";
+
+      const response = await fetch(
+        `https://openlibrary.org/search.json?q=${query}`
+      );
+
+      const data = await response.json();
+
+      document.getElementById("loading").style.display = "none";
+
+      const booksContainer =
+        document.getElementById("booksContainer");
+
+      booksContainer.innerHTML = "";
+
+      if(data.docs.length === 0){
+
+        booksContainer.innerHTML = `
+          <h2>No Books Found</h2>
+        `;
+
+        return;
+      }
+
+      data.docs.slice(0,30).forEach(book => {
+
+        const title =
+          book.title || "No Title";
+
+        const author =
+          book.author_name
+          ? book.author_name[0]
+          : "Unknown Author";
+
+        const cover =
+          book.cover_i
+          ? `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg`
+          : "https://via.placeholder.com/150";
+
+        const readLink =
+          `https://openlibrary.org${book.key}`;
+
+        const downloadLink =
+          `https://archive.org/search.php?query=${title}`;
+
+        const card =
+          document.createElement("div");
+
+        card.classList.add("book-card");
+
+        card.innerHTML = `
+
+          <img src="${cover}" alt="Book Cover">
+
+          <h3>${title}</h3>
+
+          <p>
+            <b>Author:</b> ${author}
+          </p>
+
+          <a 
+            href="${readLink}"
+            target="_blank"
+            class="btn read-btn"
+          >
+            Read Book
+          </a>
+
+          <a 
+            href="${downloadLink}"
+            target="_blank"
+            class="btn download-btn"
+          >
+            Download
+          </a>
+
+        `;
+
+        booksContainer.appendChild(card);
+
+      });
+
+    }
+
+    function searchBooks(){
+
+      const query =
+        document.getElementById("searchInput").value;
+
+      if(query.trim() === ""){
+
+        alert("Please enter book name");
+
+        return;
+      }
+
+      fetchBooks(query);
+
+    }
+
+    function quickSearch(category){
+
+      document.getElementById("searchInput").value =
+        category;
+
+      fetchBooks(category);
+
+    }
+
+    
+    fetchBooks("Hindi books");
+
+  </script>
+
+</body>
+</html>
